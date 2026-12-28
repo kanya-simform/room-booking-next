@@ -10,29 +10,26 @@ import { createSession, revokeSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validation/auth";
 
-export type LoginState = { error?: string; email?: string };
+export type LoginState = { error?: string };
 
 let dummyHash: Promise<string> | undefined;
 
 export async function login(_state: LoginState, formData: FormData): Promise<LoginState> {
-  const typedEmail = String(formData.get("email") ?? "");
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0].message, email: typedEmail };
-  }
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { email, password } = parsed.data;
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "unknown";
   const limitKey = `${ip}:${email}`;
   if (!loginLimiter.consume(limitKey)) {
-    return { error: "Too many attempts. Try again in 15 minutes.", email };
+    return { error: "Too many attempts. Try again in 15 minutes." };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
   dummyHash ??= hashPassword("no-such-user");
   const passwordMatches = await verifyPassword(user?.passwordHash ?? (await dummyHash), password);
   if (!user || !user.isActive || !passwordMatches) {
-    return { error: "Incorrect email or password", email };
+    return { error: "Incorrect email or password" };
   }
 
   loginLimiter.reset(limitKey);
