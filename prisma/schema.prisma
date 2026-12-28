@@ -38,7 +38,7 @@ model RefreshToken {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
   tokenHash String    @unique @map("token_hash")
-  familyId  String    @map("family_id") @db.Uuid
+  sessionId String    @map("family_id") @db.Uuid
   expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
   rotatedAt DateTime? @map("rotated_at") @db.Timestamptz(3)
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
@@ -47,7 +47,7 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([familyId])
+  @@index([sessionId])
   @@map("refresh_tokens")
 }
 
