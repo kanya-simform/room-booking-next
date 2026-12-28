@@ -1,8 +1,13 @@
 import { MapPin, Users } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import type { RoomSummary } from "@/lib/dal/room-list";
 
-export function RoomCard({ room, actions }: { room: RoomSummary; actions?: ReactNode }) {
+type RoomCardProps = { room: RoomSummary; bookHref: Route; actions?: ReactNode };
+
+export function RoomCard({ room, bookHref, actions }: RoomCardProps) {
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <div className="flex items-start justify-between gap-2">
@@ -28,6 +33,9 @@ export function RoomCard({ room, actions }: { room: RoomSummary; actions?: React
         </div>
       </dl>
       {room.description && <p className="text-sm">{room.description}</p>}
+      <Link href={bookHref} className={buttonVariants({ className: "mt-auto" })}>
+        View schedule and book
+      </Link>
     </article>
   );
 }

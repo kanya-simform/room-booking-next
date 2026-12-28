@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeading } from "@/components/page-heading";
@@ -24,7 +24,11 @@ async function Content() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rooms.map((room) => (
             <li key={room.id} className="grid">
-              <RoomCard room={room} actions={<RoomActions room={room} />} />
+              <RoomCard
+                room={room}
+                bookHref={`/admin/rooms/${room.id}` as Route}
+                actions={<RoomActions room={room} />}
+              />
             </li>
           ))}
         </ul>
