@@ -8,10 +8,15 @@ Needs Node 24.15+ and Docker.
 
 ```bash
 npm install
-cp .env.example .env   # then set JWT_SECRET: openssl rand -base64 48
+cp .env.example .env   # then set JWT_SECRET (openssl rand -base64 48) and seed passwords
 npm run db:up
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
+
+`npm run test:db` runs the database tests against `meeting_rooms_test`. They need the
+database running, so the pre-commit hook does not include them.
 
 ## Checks
 
