@@ -2,42 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { removeRoom, saveRoom, type RoomFormState } from "@/actions/rooms";
-import { FormField } from "@/components/form-field";
+import { FormError, FormField, inputClass } from "@/components/form-field";
 import { Modal } from "@/components/modal";
 import { Button } from "@/components/ui/button";
+import { useDialogAction } from "@/components/use-dialog-action";
 import type { RoomSummary } from "@/lib/dal/room-list";
 import { roomSchema, type RoomInput } from "@/lib/validation/rooms";
-
-const inputClass =
-  "w-full rounded-lg border border-input bg-card px-3 py-2 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive";
-
-const initialState: RoomFormState = {};
-
-function useRoomAction(action: typeof saveRoom, onDone: () => void) {
-  return useActionState(async (state: RoomFormState, formData: FormData) => {
-    const result = await action(state, formData);
-    if (result.ok) onDone();
-    return result;
-  }, initialState);
-}
-
-function ErrorMessage({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-      {message}
-    </p>
-  );
-}
 
 function RoomForm({ room, close }: { room?: RoomSummary; close: () => void }) {
   "use no memo";
 
-  const [state, formAction, isPending] = useRoomAction(saveRoom, close);
+  const [state, formAction, isPending] = useDialogAction(saveRoom, close);
   const [dismissed, setDismissed] = useState<RoomFormState>();
   const {
     register,
@@ -98,7 +77,7 @@ function RoomForm({ room, close }: { room?: RoomSummary; close: () => void }) {
           <textarea {...field} {...register("description")} className={inputClass} rows={3} />
         )}
       </FormField>
-      <ErrorMessage message={dismissed === state ? undefined : state.error} />
+      <FormError message={dismissed === state ? undefined : state.error} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={close}>
           Cancel
@@ -112,7 +91,7 @@ function RoomForm({ room, close }: { room?: RoomSummary; close: () => void }) {
 }
 
 function DeleteForm({ room, close }: { room: RoomSummary; close: () => void }) {
-  const [state, formAction, isPending] = useRoomAction(removeRoom, close);
+  const [state, formAction, isPending] = useDialogAction(removeRoom, close);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -120,7 +99,7 @@ function DeleteForm({ room, close }: { room: RoomSummary; close: () => void }) {
       <p className="text-sm text-muted-foreground">
         People will no longer be able to book it. Past bookings are kept.
       </p>
-      <ErrorMessage message={state.error} />
+      <FormError message={state.error} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={close}>
           Keep room
