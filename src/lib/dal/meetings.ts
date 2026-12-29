@@ -67,3 +67,36 @@ export async function getSchedule(
 }
 
 export type ScheduleSlot = Awaited<ReturnType<typeof getSchedule>>[number];
+
+export async function listBookings(range: { from: Date; to: Date }) {
+  const meetings = await prisma.meeting.findMany({
+    where: { status: "CONFIRMED", startsAt: { lt: range.to }, endsAt: { gt: range.from } },
+    orderBy: { startsAt: "asc" },
+    include: {
+      room: { select: { name: true } },
+      user: { select: { name: true } },
+    },
+  });
+
+  return meetings.map((meeting) => ({
+    id: meeting.id,
+    title: meeting.title,
+    description: meeting.description,
+    startsAt: meeting.startsAt,
+    endsAt: meeting.endsAt,
+    roomName: meeting.room.name,
+    bookedBy: meeting.user.name,
+  }));
+}
+
+export async function cancelMeeting(id: string, actor: { id: string; role: Role }) {
+  const now = new Date();
+  const allowed =
+    actor.role === "ADMIN" ? { endsAt: { gt: now } } : { userId: actor.id, startsAt: { gt: now } };
+
+  const { count } = await prisma.meeting.updateMany({
+    where: { id, status: "CONFIRMED", ...allowed },
+    data: { status: "CANCELLED", cancelledAt: now, cancelledById: actor.id },
+  });
+  if (count === 0) throw new BookingError("This booking can no longer be cancelled");
+}
