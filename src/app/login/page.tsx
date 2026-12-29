@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ScheduleBoard } from "@/components/schedule-board";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { homeFor } from "@/lib/auth/routes";
 import { LoginForm } from "./login-form";
@@ -30,7 +31,8 @@ export default function LoginPage() {
         </p>
       </section>
 
-      <section className="flex flex-col justify-center bg-card p-8">
+      <section className="relative flex flex-col justify-center bg-card p-8">
+        <ThemeToggle className="absolute top-4 right-4" />
         <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl font-semibold">Sign in</h1>

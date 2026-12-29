@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Route } from "next";
-import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/booking-form";
+import { DatePicker } from "@/components/date-picker";
 import { DaySchedule } from "@/components/day-schedule";
 import { PageHeading } from "@/components/page-heading";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { Role } from "@/generated/prisma/client";
 import { getSchedule } from "@/lib/dal/meetings";
 import { getRooms } from "@/lib/dal/room-list";
@@ -60,19 +60,7 @@ export async function RoomSchedule({ roomId, requestedDate, listPath, viewer }: 
               >
                 <ChevronLeft />
               </Link>
-              <Form action={path as Route} className="flex items-center gap-2">
-                <input
-                  key={date}
-                  type="date"
-                  name="date"
-                  aria-label="Date"
-                  defaultValue={date}
-                  className="h-8 rounded-lg border border-input bg-card px-2 text-sm"
-                />
-                <Button type="submit" variant="outline">
-                  Show
-                </Button>
-              </Form>
+              <DatePicker date={date} path={path} />
               <Link href={dayLink(addDays(date, 1))} aria-label="Next day" className={arrowClass}>
                 <ChevronRight />
               </Link>

@@ -1,8 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { requireUser } from "@/lib/auth/current-user";
-import { BookingError, createMeeting } from "@/lib/dal/meetings";
+import { BookingError, cancelMeeting, createMeeting } from "@/lib/dal/meetings";
 import { getEnv } from "@/lib/env";
 import { toInstant } from "@/lib/time";
 import { bookingSchema } from "@/lib/validation/meetings";
@@ -36,6 +37,27 @@ export async function bookRoom(
       startsAt,
       endsAt: toInstant(date, endTime, APP_TIMEZONE),
     });
+  } catch (error) {
+    if (!(error instanceof BookingError)) throw error;
+    refresh();
+    return { error: error.message };
+  }
+
+  refresh();
+  return { ok: true };
+}
+
+export async function cancelBooking(
+  _state: BookingFormState,
+  formData: FormData,
+): Promise<BookingFormState> {
+  const user = await requireUser();
+
+  const meetingId = z.uuid().safeParse(formData.get("meetingId"));
+  if (!meetingId.success) return { error: "This booking can no longer be cancelled" };
+
+  try {
+    await cancelMeeting(meetingId.data, user);
   } catch (error) {
     if (!(error instanceof BookingError)) throw error;
     refresh();

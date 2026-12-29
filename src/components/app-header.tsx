@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { Suspense } from "react";
 import { logout } from "@/actions/auth";
 import { NavLinks, type NavItem } from "@/components/nav-links";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { requireAdmin, requireUser } from "@/lib/auth/current-user";
 
@@ -47,9 +48,12 @@ export function AppHeader({ items, adminOnly = false }: { items: NavItem[]; admi
             <NavLinks items={items} />
           </Suspense>
         </nav>
-        <Suspense fallback={<span className="h-8 w-32 rounded-md bg-white/10" />}>
-          <AccountMenu adminOnly={adminOnly} />
-        </Suspense>
+        <div className="flex items-center gap-3">
+          <ThemeToggle className="text-white/70 hover:bg-white/10 hover:text-white dark:hover:bg-white/10" />
+          <Suspense fallback={<span className="h-8 w-32 rounded-md bg-white/10" />}>
+            <AccountMenu adminOnly={adminOnly} />
+          </Suspense>
+        </div>
       </div>
     </header>
   );
