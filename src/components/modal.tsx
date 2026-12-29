@@ -56,7 +56,7 @@ export function Dialog({ isOpen, onClose, title, children }: DialogProps) {
       ref={dialog}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border bg-card p-6 text-foreground shadow-xl backdrop:bg-ink/50"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border bg-card p-6 text-left text-foreground shadow-xl backdrop:bg-ink/50"
     >
       {isOpen && (
         <div className="flex flex-col gap-5">

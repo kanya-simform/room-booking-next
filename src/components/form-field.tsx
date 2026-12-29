@@ -1,5 +1,17 @@
 import { useId, type ReactNode } from "react";
 
+export const inputClass =
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive";
+
+export function FormError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      {message}
+    </p>
+  );
+}
+
 type ControlProps = {
   id: string;
   name: string;

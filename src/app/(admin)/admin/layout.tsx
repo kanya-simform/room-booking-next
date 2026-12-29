@@ -9,6 +9,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         items={[
           { href: "/admin/rooms", label: "Rooms" },
           { href: "/admin/bookings", label: "Bookings" },
+          { href: "/admin/users", label: "Users" },
         ]}
       />
       <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>

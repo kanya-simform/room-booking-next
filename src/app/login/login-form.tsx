@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, Eye, EyeOff } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { login, type LoginState } from "@/actions/auth";
 import { FormField } from "@/components/form-field";
+import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/ui/button";
 import { loginSchema } from "@/lib/validation/auth";
 
@@ -20,7 +21,6 @@ export function LoginForm() {
 
   const [state, formAction, isPending] = useActionState(login, initialState);
   const [dismissed, setDismissed] = useState<LoginState>();
-  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -29,7 +29,6 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
-  const Icon = showPassword ? EyeOff : Eye;
   const formError = dismissed === state ? undefined : state.error;
 
   const submit = handleSubmit(({ email, password }) => {
@@ -61,23 +60,12 @@ export function LoginForm() {
       </FormField>
       <FormField label="Password" name="password" error={errors.password?.message}>
         {(field) => (
-          <div className="relative">
-            <input
-              {...field}
-              {...register("password")}
-              className={`${inputClass} pr-11`}
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((shown) => !shown)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-            >
-              <Icon className="size-4" />
-            </button>
-          </div>
+          <PasswordInput
+            {...field}
+            {...register("password")}
+            className={inputClass}
+            autoComplete="current-password"
+          />
         )}
       </FormField>
       {formError && (
