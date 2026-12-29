@@ -60,6 +60,21 @@ describe("cancelMeeting", () => {
     expect(await listBookings(day)).toHaveLength(1);
   });
 
+  it("lets a user cancel their own upcoming booking", async () => {
+    const meeting = await book();
+    await cancelMeeting(meeting.id, { id: ownerId, role: "USER" });
+
+    expect(await listBookings(day, ownerId)).toEqual([]);
+  });
+
+  it("refuses a user cancelling a booking that has started", async () => {
+    const meeting = await book(new Date("2020-01-15T10:00:00Z"), at("15T11:00"));
+
+    await expect(cancelMeeting(meeting.id, { id: ownerId, role: "USER" })).rejects.toThrow(
+      "can no longer be cancelled",
+    );
+  });
+
   it("refuses cancelling a booking that has ended", async () => {
     const meeting = await book(new Date("2020-01-15T10:00:00Z"), new Date("2020-01-15T11:00:00Z"));
 
@@ -76,5 +91,12 @@ describe("listBookings", () => {
     expect(await listBookings(day)).toMatchObject([
       { title: "Planning", roomName: "Alpha", bookedBy: "Owner" },
     ]);
+  });
+
+  it("returns only the owner's bookings when one is given", async () => {
+    await book();
+
+    expect(await listBookings(day, otherId)).toEqual([]);
+    expect(await listBookings(day, ownerId)).toHaveLength(1);
   });
 });
