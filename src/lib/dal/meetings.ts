@@ -68,9 +68,14 @@ export async function getSchedule(
 
 export type ScheduleSlot = Awaited<ReturnType<typeof getSchedule>>[number];
 
-export async function listBookings(range: { from: Date; to: Date }) {
+export async function listBookings(range: { from: Date; to: Date }, ownerId?: string) {
   const meetings = await prisma.meeting.findMany({
-    where: { status: "CONFIRMED", startsAt: { lt: range.to }, endsAt: { gt: range.from } },
+    where: {
+      userId: ownerId,
+      status: "CONFIRMED",
+      startsAt: { lt: range.to },
+      endsAt: { gt: range.from },
+    },
     orderBy: { startsAt: "asc" },
     include: {
       room: { select: { name: true } },
