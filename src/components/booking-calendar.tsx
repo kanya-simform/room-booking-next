@@ -105,6 +105,12 @@ export function BookingCalendar({ bookings, roomNames, date, view, now }: Bookin
           onView={(nextView) => show(new Date(`${date}T00:00`), nextView)}
           onDrillDown={(day) => show(day, "day")}
           onSelectEvent={(event) => setSelectedId(event.id)}
+          onKeyPressEvent={(event, keyboard) => {
+            const { key } = keyboard.nativeEvent as KeyboardEvent;
+            if (key !== "Enter" && key !== " ") return;
+            keyboard.preventDefault();
+            setSelectedId(event.id);
+          }}
           popup
         />
       </div>

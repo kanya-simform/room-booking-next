@@ -25,3 +25,5 @@ export function createRateLimiter(maxAttempts: number, windowMs: number) {
 }
 
 export const loginLimiter = createRateLimiter(5, 15 * 60 * 1000);
+
+export const accountLimiter = createRateLimiter(20, 15 * 60 * 1000);

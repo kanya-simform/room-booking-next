@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearSessionCookies, REFRESH_COOKIE, writeSessionCookies } from "@/lib/auth/cookies";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { loginLimiter } from "@/lib/auth/rate-limit";
+import { accountLimiter, loginLimiter } from "@/lib/auth/rate-limit";
 import { homeFor } from "@/lib/auth/routes";
 import { createSession, revokeSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +21,7 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "unknown";
   const limitKey = `${ip}:${email}`;
-  if (!loginLimiter.consume(limitKey)) {
+  if (!loginLimiter.consume(limitKey) || !accountLimiter.consume(email)) {
     return { error: "Too many attempts. Try again in 15 minutes." };
   }
 
@@ -33,6 +33,7 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
   }
 
   loginLimiter.reset(limitKey);
+  accountLimiter.reset(email);
   writeSessionCookies(await cookies(), await createSession(user));
   redirect(homeFor(user.role));
 }

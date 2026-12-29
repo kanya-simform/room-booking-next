@@ -10,7 +10,9 @@ export default function UserLayout({ children }: { children: ReactNode }) {
           { href: "/my-bookings", label: "My bookings" },
         ]}
       />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>
+      <main id="content" className="mx-auto w-full max-w-5xl flex-1 p-6">
+        {children}
+      </main>
     </>
   );
 }

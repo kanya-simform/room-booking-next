@@ -12,7 +12,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           { href: "/admin/users", label: "Users" },
         ]}
       />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>
+      <main id="content" className="mx-auto w-full max-w-5xl flex-1 p-6">
+        {children}
+      </main>
     </>
   );
 }

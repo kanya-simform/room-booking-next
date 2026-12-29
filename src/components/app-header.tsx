@@ -39,6 +39,12 @@ async function AccountMenu({ adminOnly }: { adminOnly: boolean }) {
 export function AppHeader({ items, adminOnly = false }: { items: NavItem[]; adminOnly?: boolean }) {
   return (
     <header className="bg-ink text-white">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:text-foreground"
+      >
+        Skip to content
+      </a>
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-6">
         <nav aria-label="Main" className="flex items-center gap-2">
           <span className="mr-4 hidden font-heading text-lg font-semibold sm:inline">
